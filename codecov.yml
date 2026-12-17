@@ -1,0 +1,19 @@
+# Codecov 설정
+# 컨벤션상 커버리지는 PR에 표시만 하고 기준치는 강제하지 않는다.
+# 그래서 status check를 informational로 두어 수치가 낮아도 PR을 막지 않는다.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "diff, files"
+  require_changes: false
+
+# JaCoCo 리포트에서 제외한 코드를 Codecov 분모에서도 제외한다
+ignore:
+  - "**/RestartApiApplication.java"

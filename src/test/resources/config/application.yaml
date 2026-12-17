@@ -1,0 +1,4 @@
+# 테스트 공용 값. config/ 아래에 두어야 main 의 application.yaml 을 가리지 않고 그 위에 덮어쓴다
+app:
+  cors:
+    allowed-origins: http://localhost:3000

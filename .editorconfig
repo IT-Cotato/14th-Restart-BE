@@ -1,0 +1,20 @@
+# 공통 에디터 설정. Java 포맷의 기준은 Spotless(google-java-format)이고, 이 파일은 그 외 파일과 IDE 기본값을 맞춘다.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{gradle,xml}]
+indent_size = 4
+
+[*.md]
+# 마크다운은 줄 끝 공백 2칸이 줄바꿈 의미를 가진다
+trim_trailing_whitespace = false
+
+[*.bat]
+end_of_line = crlf

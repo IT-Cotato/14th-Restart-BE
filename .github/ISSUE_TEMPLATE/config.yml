@@ -1,0 +1,2 @@
+# 템플릿 없는 빈 이슈는 막고, 아래 템플릿 중 하나로 작성하게 한다
+blank_issues_enabled: false

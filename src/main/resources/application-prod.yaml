@@ -1,0 +1,24 @@
+# 운영용. 모든 접속 정보와 시크릿은 배포 환경의 환경 변수로 주입한다.
+# DB 접속 정보, REDIS_HOST, CORS_ALLOWED_ORIGINS 가 빠지면 기동에 실패한다.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      # 콜론을 지우면 값이 없어도 "${REDIS_HOST}" 글자 그대로 기동된다
+      host: ${REDIS_HOST:}
+
+# Swagger UI 는 기본으로 끄고, 필요할 때만 SWAGGER_ENABLED=true 로 켠다
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+server:
+  # 로드밸런서/프록시가 붙이는 X-Forwarded-* 헤더를 신뢰한다 (Secure 쿠키, 리다이렉트 URL 판단에 필요)
+  forward-headers-strategy: framework
+  shutdown: graceful

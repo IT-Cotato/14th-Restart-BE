@@ -1,0 +1,58 @@
+# PR이 병합되면 디스코드 백엔드 채널에 알린다.
+# 시크릿 BE_PR_WEBHOOK(디스코드 웹훅 URL)이 없으면 알림을 건너뛴다.
+name: PR 병합 디스코드 알림
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  notify-merged:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: 디스코드로 병합 알림 보내기
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.BE_PR_WEBHOOK }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "BE_PR_WEBHOOK 시크릿이 없어 알림을 건너뜁니다."
+            exit 0
+          fi
+
+          # PR 제목에 따옴표 등이 있어도 JSON이 깨지지 않도록 jq로 만든다
+          jq -n \
+            --arg title "$PR_TITLE" --arg url "$PR_URL" \
+            --arg author "$PR_AUTHOR" --arg mergedBy "$MERGED_BY" \
+            --arg branch "\`$HEAD_BRANCH\` -> \`$BASE_BRANCH\`" \
+            --arg changes "\`$CHANGED_FILES\`개 파일 | +$ADDITIONS -$DELETIONS" \
+            --arg ts "$MERGED_AT" \
+            '{
+              username: "PR봇",
+              content: "**[BE] PR이 병합되었습니다.**",
+              embeds: [{
+                title: $title,
+                url: $url,
+                color: 2067276,
+                fields: [
+                  {name: "작성자", value: $author, inline: true},
+                  {name: "병합한 사람", value: $mergedBy, inline: true},
+                  {name: "브랜치", value: $branch, inline: false},
+                  {name: "변경 사항", value: $changes, inline: false}
+                ],
+                timestamp: $ts
+              }]
+            }' \
+          | curl -fsS -H "Content-Type: application/json" -X POST -d @- "$DISCORD_WEBHOOK_URL"

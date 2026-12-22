@@ -1,0 +1,10 @@
+# 공통 영역은 백엔드 전원을 Code Owner로 지정해 리뷰 요청이 자동으로 가게 한다.
+# GitHub는 경로별 승인 인원 수를 강제할 수 없어서, 공통 변경의 "2명 승인"은 shared-change 라벨로 팀 규칙으로 지킨다.
+#
+# Code Owner는 저장소 Write 권한이 있어야 인정된다. 권한이 없는 ID는 GitHub가 무시한다.
+# 백엔드 팀원이 바뀌면 아래 ID를 함께 고친다.
+
+/src/main/java/com/restart/api/global/   @daeun0o0 @onaflw @raonPsm
+/src/main/resources/db/migration/        @daeun0o0 @onaflw @raonPsm
+/build.gradle                            @daeun0o0 @onaflw @raonPsm
+/.github/                                @daeun0o0 @onaflw @raonPsm

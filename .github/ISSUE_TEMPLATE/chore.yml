@@ -1,0 +1,25 @@
+name: Chore
+description: 빌드 설정, 의존성, 기타 잡무 작업입니다.
+title: "[Chore] "
+labels: ["chore"]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 작업 배경
+      description: 왜 필요한지 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 작업 내용
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 영향 범위
+      description: 공통 영역(global/, Entity, Flyway, API Spec)에 영향이 있으면 shared-change 라벨을 붙여 주세요.

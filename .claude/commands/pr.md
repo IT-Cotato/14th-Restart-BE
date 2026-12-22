@@ -10,7 +10,7 @@
 
 ## 동작 순서
 
-1. base 브랜치를 정한다. 기본은 `develop`이고, `hotfix/*`만 `main`이다.
+1. base 브랜치를 정한다. 기본은 `develop`이고, `hotfix/*`와 `develop` -> `main` 배포 PR은 `main`이다.
 2. `git log`와 `git diff origin/<base>...HEAD`로 현재 브랜치의 전체 변경사항을 파악한다.
 3. 브랜치명에서 이슈 번호를 추출한다. (예: `feature/#12-support-program-list` -> `#12`)
 4. 변경 규모와 범위를 확인한다.
@@ -117,7 +117,7 @@ EOF
 gh pr create \
   --title "<type>: <제목>" \
   --label <라벨> \
-  --base develop \
+  --base <base> \
   --body-file "$BODY_FILE"
 
 rm "$BODY_FILE"
@@ -130,4 +130,5 @@ rm "$BODY_FILE"
 - base는 `develop`이다. `main`으로 보내는 건 `hotfix/*`와 BE 파트장의 `develop` -> `main` 배포 PR뿐이므로, 그 외에는 사용자에게 반드시 확인한다.
 - PR 생성 후 CodeRabbit 코멘트를 모두 처리(반영 또는 사유 답글)한 뒤 리뷰를 요청하도록 안내한다.
 - 병합 조건: CI(`spotlessCheck`, `build`) 통과, 1명 이상 승인(`shared-change`는 2명), 모든 리뷰 대화 Resolve.
+- 긴급 `hotfix/*` -> `main` PR은 승인 대신 1명의 구두 확인으로 병합할 수 있고, 24시간 안에 사후 리뷰를 받는다. CI 통과와 리뷰 대화 Resolve는 그대로 필요하다.
 - 병합은 승인 후 **PR 작성자**가 한다. `develop` 대상 PR은 Squash merge, `develop` -> `main` 배포 PR은 Merge commit으로 한다.

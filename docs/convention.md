@@ -198,8 +198,8 @@ feature/#12     *       *  feature/#15
 
 | 브랜치 | 역할 | 생성 기준 | 병합 대상 |
 | --- | --- | --- | --- |
-| `main` | 운영 배포 브랜치. 병합 시 운영 서버 자동 배포 | 상시 유지 | - |
-| `develop` | 개발 통합 브랜치. 병합 시 개발 서버 자동 배포 | 상시 유지 (기본 브랜치) | `main` |
+| `main` | 운영 배포 브랜치. 병합 시 운영 서버 자동 배포(예정) | 상시 유지 | - |
+| `develop` | 개발 통합 브랜치. 병합 시 개발 서버 자동 배포(예정) | 상시 유지 (기본 브랜치) | `main` |
 | `feature/*` | 기능 개발 | `develop`에서 생성 | `develop` |
 | `fix/*` | 버그 수정 | `develop`에서 생성 | `develop` |
 | `refactor/*`, `chore/*`, `docs/*` | 리팩터링, 설정, 문서 | `develop`에서 생성 | `develop` |
@@ -254,6 +254,7 @@ type: 제목
 
 - 커밋 컨벤션과 같은 type을 씁니다.
 - Squash merge를 하면 PR 제목이 develop의 커밋 메시지가 되고, GitHub가 끝에 `(#PR번호)`를 자동으로 붙입니다.
+- 이슈 번호는 제목에 넣지 않고 본문에 `Closes #이슈번호`로 씁니다.
 - 예: `feat: 지원사업 목록 조회 API 추가`
 
 ### PR 규칙
@@ -387,7 +388,7 @@ Closes #
 - **긴급 PR 처리 방식:**
     - `hotfix/*`는 1명이 구두로 확인한 뒤 바로 병합할 수 있습니다.
     - 사후 리뷰는 24시간 안에 받습니다.
-    - `main`과 `develop` 모두에 반영합니다.
+    - `main`과 `develop` 모두에 반영합니다. `main`에 병합한 뒤 `develop`에서 `fix/*` 브랜치를 만들어 hotfix 커밋을 cherry-pick하고, `develop`으로 PR을 보냅니다.
 
 ---
 
@@ -405,7 +406,7 @@ Closes #
 | API Documentation | springdoc-openapi (Swagger UI) | 코드에서 명세를 자동으로 생성해서 FE가 바로 호출하고 확인할 수 있습니다. 노션 명세는 진행 상황 관리용입니다. |
 | Test | JUnit 5, Mockito, Testcontainers(MySQL), JaCoCo | Service는 Mockito로 단위 테스트를, Repository와 API는 실제 MySQL 컨테이너로 통합 테스트를 합니다(H2와 MySQL의 동작 차이를 없앱니다). JaCoCo 커버리지는 PR에 표시만 하고 기준치는 강제하지 않습니다. |
 | Infra/Deployment | AWS EC2, RDS, Docker, Terraform | 앱을 Docker 이미지로 배포해 환경 차이를 없앱니다. 인프라(EC2, RDS, 보안그룹 등)는 Terraform으로 코드화해서 재현 가능하게 하고 변경 이력을 PR로 리뷰합니다. |
-| CI/CD | GitHub Actions | PR마다 `spotlessCheck`와 `build`(테스트 포함)를 실행하고 JaCoCo 리포트를 남깁니다. `develop`에 병합되면 개발 서버, `main`에 병합되면 운영 서버에 자동 배포합니다. |
+| CI/CD | GitHub Actions | PR마다 `spotlessCheck`와 `build`(테스트 포함)를 실행하고 JaCoCo 리포트를 남깁니다. `develop`에 병합되면 개발 서버, `main`에 병합되면 운영 서버에 자동 배포할 예정입니다. |
 | Monitoring | `미정` 메트릭: Prometheus + Grafana / 로그: ELK (대안: Loki, CloudWatch Logs) | Actuator + Micrometer로 응답 시간, 에러율, JVM, DB 커넥션 지표를 Prometheus로 수집하고 Grafana 대시보드와 알림(디스코드)으로 봅니다. 로그는 중앙에서 모아 검색하고, 공공 API 동기화 실패나 운영 장애를 추적합니다. ELK는 Elasticsearch가 메모리를 많이 써서 단일 EC2 규모에는 부담이 될 수 있습니다. 같은 Grafana 생태계인 Loki나 AWS 관리형인 CloudWatch Logs와 비용, 리소스를 비교한 뒤 정합니다. |
 | 기타 | Lombok, Spring Actuator, CodeRabbit | 보일러플레이트를 줄이고(Lombok), 헬스체크와 모니터링을 하고(Actuator), 1차 자동 리뷰로 리뷰어 부담을 줄입니다(CodeRabbit). |
 | OCR | `미정` | 시뮬레이터의 서류 촬영 입력에 씁니다. 처리 위치(브라우저 / 서버)와 도구, 사진과 개인정보 처리 방식이 정해지지 않았습니다. |

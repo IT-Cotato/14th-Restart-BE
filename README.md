@@ -98,7 +98,7 @@ docs
 | --- | --- |
 | 브랜치 | `develop`(기본) / `main`(운영). 작업 브랜치는 `<type>/#<이슈번호>-<설명>` |
 | 커밋 | `type: 제목 (#이슈번호)` (Conventional Commits, 제목 한글) |
-| PR | `type: 제목`, `Closes #이슈번호`, feature -> develop은 Squash merge, develop -> main은 Merge commit, 1명 이상 승인 (`shared-change`는 2명) |
+| PR | `type: 제목`, `Closes #이슈번호`, feature -> develop은 Squash merge, develop -> main은 Merge commit, `develop` 대상 PR은 1명 이상 승인 (`shared-change`는 2명) |
 | 코드 리뷰 | CodeRabbit 코멘트 처리 후 리뷰 요청, Pn 룰(P1 꼭 반영 / P2 적극 고려 / P3 제안) |
 | 코드 스타일 | Google Java Style (Spotless), pre-commit 훅 + CI `spotlessCheck` |
 

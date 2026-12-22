@@ -226,7 +226,7 @@ hotfix/#40-login-500-error
 ### 저장소 보호 규칙 (GitHub Branch protection / Rulesets)
 
 - `main`과 `develop`에는 직접 push와 force push를 할 수 없습니다.
-- 병합 조건은 PR, CI(`spotlessCheck`, `build`) 통과, 최소 1명 승인, 모든 리뷰 대화 Resolve입니다.
+- 병합 조건은 PR, CI(`spotlessCheck`, `build`) 통과, 모든 리뷰 대화 Resolve입니다. `develop`은 최소 1명 승인도 필요합니다. `main` 배포 PR은 `develop`에서 이미 리뷰했으므로 승인을 강제하지 않고, 긴급 hotfix는 1명의 구두 확인을 받습니다.
 - 새 커밋이 push되면 기존 승인은 무효가 됩니다(Dismiss stale approvals).
 - **CODEOWNERS:** 공통 영역은 백엔드 전원을 Code Owner로 지정해 리뷰 요청이 자동으로 가게 합니다.
 
@@ -259,7 +259,7 @@ type: 제목
 
 ### PR 규칙
 
-- **이슈 연결:** 본문에 `Closes #이슈번호`를 써서, 병합 시 이슈가 자동으로 닫히게 합니다.
+- **이슈 연결:** 본문에 `Closes #이슈번호`를 써서, `develop`에 병합될 때 이슈가 자동으로 닫히게 합니다. `main` 대상 hotfix PR은 자동으로 닫히지 않으므로 `Refs #이슈번호`를 쓰고, 이후 `develop` 반영 PR에 `Closes #이슈번호`를 씁니다.
 - **적정 범위:** PR 하나에는 이슈 하나를 담고, 변경은 400줄 이내를 권장합니다(테스트와 자동 생성 코드는 제외). 넘어가면 PR을 나눕니다.
 - **PR 생성 전 필수 확인:**
     1. `./gradlew build`가 로컬에서 통과합니다(포맷은 pre-commit hook이 처리합니다).
@@ -368,7 +368,7 @@ Closes #
 - **최소 리뷰어:** 1명입니다.
     - 지금은 PR 작성자가 리뷰어 1명을 직접 지정합니다. org에 백엔드 팀이 생기면 GitHub 팀 자동 할당(Code review assignment, **Load balance** 알고리즘)으로 바꿉니다.
     - 공통 영역은 CODEOWNERS 규칙에 따라 리뷰 요청이 추가로 갑니다.
-- **최소 승인 인원:** 1명입니다. 공통 영역 변경(`shared-change`)은 2명입니다.
+- **최소 승인 인원:** `develop` 대상 PR은 1명입니다. 공통 영역 변경(`shared-change`)은 2명입니다. `main` 배포 PR은 승인을 강제하지 않습니다.
 - **리뷰 전 셀프 체크:** CodeRabbit 코멘트를 모두 처리한 뒤 리뷰를 요청합니다.
 - **리뷰 응답 기준 시간:** 리뷰 요청 후 24시간 안에 합니다. 넘기면 작성자가 디스코드에서 리마인드합니다.
 - **리뷰 의견 표시 방법:** Pn 룰을 씁니다(뱅크샐러드 방식을 3단계로 간소화했습니다). 코멘트 앞에 표시합니다.

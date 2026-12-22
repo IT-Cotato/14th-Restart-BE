@@ -73,7 +73,7 @@ Closes #
 
 ## 각 항목 작성 규칙
 
-- **관련 이슈:** 브랜치명에서 추출한 번호로 `Closes #12`처럼 쓴다. 알 수 없으면 사용자에게 확인한다.
+- **관련 이슈:** 브랜치명에서 추출한 번호로 `Closes #12`처럼 쓴다. `main` 대상 hotfix PR은 `Refs #12`로 쓰고, 이후 `develop` 반영 PR에 `Closes #12`를 쓴다. 알 수 없으면 사용자에게 확인한다.
 - **작업 내용:** 무엇을 왜 했는지 한두 문장으로 쓴다.
 - **주요 변경 사항:** 커밋 단위가 아니라 기능 단위로 나열한다.
 - **테스트 결과:** 추가한 테스트 클래스와 검증한 시나리오를 쓴다.
@@ -129,6 +129,6 @@ rm "$BODY_FILE"
 
 - base는 `develop`이다. `main`으로 보내는 건 `hotfix/*`와 BE 파트장의 `develop` -> `main` 배포 PR뿐이므로, 그 외에는 사용자에게 반드시 확인한다.
 - PR 생성 후 CodeRabbit 코멘트를 모두 처리(반영 또는 사유 답글)한 뒤 리뷰를 요청하도록 안내한다.
-- 병합 조건: CI(`spotlessCheck`, `build`) 통과, 1명 이상 승인(`shared-change`는 2명), 모든 리뷰 대화 Resolve.
+- 병합 조건: CI(`spotlessCheck`, `build`) 통과, 모든 리뷰 대화 Resolve. `develop` 대상 PR은 1명 이상 승인(`shared-change`는 2명)도 필요하다. `main` 배포 PR은 `develop`에서 이미 리뷰했으므로 승인을 강제하지 않는다.
 - 긴급 `hotfix/*` -> `main` PR은 승인 대신 1명의 구두 확인으로 병합할 수 있고, 24시간 안에 사후 리뷰를 받는다. CI 통과와 리뷰 대화 Resolve는 그대로 필요하다.
 - 병합은 승인 후 **PR 작성자**가 한다. `develop` 대상 PR은 Squash merge, `develop` -> `main` 배포 PR은 Merge commit으로 한다.

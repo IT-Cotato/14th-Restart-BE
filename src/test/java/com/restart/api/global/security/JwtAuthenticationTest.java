@@ -1,6 +1,7 @@
 package com.restart.api.global.security;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,6 +11,7 @@ import com.restart.api.global.config.SecurityConfig;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 실제 필터 체인으로 토큰 발급부터 검증, 권한 확인까지 본다. */
@@ -125,6 +128,18 @@ class JwtAuthenticationTest {
     requestWithToken("/test/admin", tokenIssuedAt(NOW, "ADMIN")).andExpect(status().isOk());
   }
 
+  @Test
+  @DisplayName("공개 인증 API는 만료되거나 잘못된 토큰이 있어도 막지 않는다")
+  void request_badTokenToPublicAuthApi_isPermitted() throws Exception {
+    String expired = tokenIssuedAt(NOW.minus(EXPIRATION), "USER");
+
+    for (String token : List.of(expired, "not-a-jwt")) {
+      mockMvc
+          .perform(post("/api/v1/auth/test").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+          .andExpect(status().isOk());
+    }
+  }
+
   private String tokenIssuedAt(Instant issuedAt, String role) {
     return new JwtTokenProvider(jwtEncoder, properties, fixedClock(issuedAt))
         .createAccessToken(1L, role);
@@ -153,6 +168,11 @@ class JwtAuthenticationTest {
     @GetMapping("/test/me")
     public String me(@AuthenticationPrincipal Jwt jwt) {
       return jwt.getSubject();
+    }
+
+    @PostMapping("/api/v1/auth/test")
+    public String auth() {
+      return "ok";
     }
 
     @PreAuthorize("hasRole('ADMIN')")

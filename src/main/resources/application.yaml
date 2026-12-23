@@ -1,5 +1,6 @@
 # 모든 환경 공통 설정. 환경별 값은 application-{local,prod}.yaml 에 둔다.
 # 시크릿은 이 파일들에 평문으로 두지 않고 환경 변수로 주입한다.
+# 예외: application-local.yaml 에는 설정 없이 실행할 수 있도록 로컬에서만 쓰는 기본값을 둔다.
 spring:
   application:
     name: restart-api

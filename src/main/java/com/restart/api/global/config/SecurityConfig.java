@@ -18,7 +18,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -39,6 +43,9 @@ public class SecurityConfig {
   private static final String[] PUBLIC_PATHS = {
     "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health/**"
   };
+
+  private static final RequestMatcher PUBLIC_AUTH_REQUESTS =
+      PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/auth/**");
 
   @Bean
   public SecurityFilterChain securityFilterChain(
@@ -61,6 +68,7 @@ public class SecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler))
         .oauth2ResourceServer(oauth2 ->
             oauth2
+                .bearerTokenResolver(bearerTokenResolver())
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 .authenticationEntryPoint(authenticationEntryPoint)
                 .accessDeniedHandler(accessDeniedHandler))
@@ -71,7 +79,7 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers(PUBLIC_PATHS)
                 .permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/auth/**")
+                .requestMatchers(PUBLIC_AUTH_REQUESTS)
                 .permitAll()
                 .anyRequest()
                 .authenticated())
@@ -81,6 +89,14 @@ public class SecurityConfig {
   @Bean
   public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
+  }
+
+  /**
+   * permitAll이어도 잘못된 토큰이 있으면 Bearer 필터가 먼저 401로 끝낸다. 만료된 토큰을 보내도 로그인과 재발급은 할 수 있어야 하므로 헤더를 무시한다.
+   */
+  private static BearerTokenResolver bearerTokenResolver() {
+    DefaultBearerTokenResolver resolver = new DefaultBearerTokenResolver();
+    return request -> PUBLIC_AUTH_REQUESTS.matches(request) ? null : resolver.resolve(request);
   }
 
   private static JwtAuthenticationConverter jwtAuthenticationConverter() {

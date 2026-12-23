@@ -5,17 +5,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.restart.api.global.config.ClockConfig;
 import com.restart.api.global.config.SecurityConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
   SecurityErrorResponder.class,
   ApiAuthenticationEntryPoint.class,
   ApiAccessDeniedHandler.class,
+  JwtConfig.class,
+  ClockConfig.class,
   SecurityExceptionHandlingTest.SecuredController.class
 })
 class SecurityExceptionHandlingTest {
@@ -54,7 +55,7 @@ class SecurityExceptionHandlingTest {
   @DisplayName("Controller에서 난 인증 예외는 500이 아니라 401로 응답한다")
   void controller_authenticationException_returns401() throws Exception {
     mockMvc
-        .perform(get("/test/bad-credentials"))
+        .perform(get("/test/bad-credentials").with(user("member")))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("AUTH_UNAUTHORIZED"));
   }
@@ -63,14 +64,10 @@ class SecurityExceptionHandlingTest {
   @DisplayName("인증 중 시스템 오류는 401이 아니라 500으로 응답한다")
   void controller_authenticationSystemError_returns500() throws Exception {
     mockMvc
-        .perform(get("/test/auth-system-error"))
+        .perform(get("/test/auth-system-error").with(user("member")))
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.code").value("COMMON_INTERNAL_ERROR"));
   }
-
-  @TestConfiguration
-  @EnableMethodSecurity
-  static class MethodSecurityConfig {}
 
   @RestController
   static class SecuredController {

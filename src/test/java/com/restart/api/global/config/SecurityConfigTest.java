@@ -2,11 +2,14 @@ package com.restart.api.global.config;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.restart.api.global.security.ApiAccessDeniedHandler;
 import com.restart.api.global.security.ApiAuthenticationEntryPoint;
+import com.restart.api.global.security.JwtConfig;
 import com.restart.api.global.security.SecurityErrorResponder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(
@@ -26,6 +30,8 @@ import org.springframework.web.bind.annotation.RestController;
   SecurityErrorResponder.class,
   ApiAuthenticationEntryPoint.class,
   ApiAccessDeniedHandler.class,
+  JwtConfig.class,
+  ClockConfig.class,
   SecurityConfigTest.PingController.class
 })
 class SecurityConfigTest {
@@ -35,9 +41,18 @@ class SecurityConfigTest {
   @Autowired private MockMvc mockMvc;
 
   @Test
-  @DisplayName("인증 기능 추가 전에는 모든 요청을 허용한다")
-  void filterChain_beforeAuthFeature_permitsAllRequests() throws Exception {
-    mockMvc.perform(get("/test/ping")).andExpect(status().isOk());
+  @DisplayName("공개로 지정하지 않은 API는 토큰이 없으면 401로 응답한다")
+  void filterChain_protectedPathWithoutToken_returns401() throws Exception {
+    mockMvc
+        .perform(get("/test/ping"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("AUTH_UNAUTHORIZED"));
+  }
+
+  @Test
+  @DisplayName("인증 API의 POST 요청은 토큰 없이 허용한다")
+  void filterChain_authPostWithoutToken_isPermitted() throws Exception {
+    mockMvc.perform(post("/api/v1/auth/test")).andExpect(status().isOk());
   }
 
   @Test
@@ -70,6 +85,11 @@ class SecurityConfigTest {
     @GetMapping("/test/ping")
     String ping() {
       return "pong";
+    }
+
+    @PostMapping("/api/v1/auth/test")
+    String auth() {
+      return "ok";
     }
   }
 }

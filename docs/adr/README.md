@@ -12,3 +12,4 @@
 
 | 번호 | 제목 | 상태 |
 | --- | --- | --- |
+| [0001](0001-jwt-with-spring-security-resource-server.md) | JWT 처리에 Spring Security Resource Server 사용 | 제안 |

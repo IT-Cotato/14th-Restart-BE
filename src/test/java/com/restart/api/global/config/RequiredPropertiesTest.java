@@ -2,6 +2,7 @@ package com.restart.api.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.restart.api.global.security.JwtProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -13,6 +14,8 @@ import org.springframework.boot.validation.autoconfigure.ValidationAutoConfigura
 import org.springframework.context.annotation.Configuration;
 
 class RequiredPropertiesTest {
+
+  private static final String JWT_SECRET = "JWT_SECRET=" + "a".repeat(32);
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
@@ -29,7 +32,8 @@ class RequiredPropertiesTest {
   @DisplayName("prod에서 필수 값이 모두 있으면 기동한다")
   void startup_allRequiredValues_succeeds() {
     contextRunner
-        .withSystemProperties("REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr,https://b.kr")
+        .withSystemProperties(
+            "REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr,https://b.kr", JWT_SECRET)
         .run(context -> {
           assertThat(context).hasNotFailed();
           assertThat(context.getBean(CorsProperties.class).allowedOrigins())
@@ -41,7 +45,7 @@ class RequiredPropertiesTest {
   @DisplayName("prod에서 REDIS_HOST가 없으면 기동에 실패한다")
   void startup_missingRedisHost_fails() {
     contextRunner
-        .withSystemProperties("CORS_ALLOWED_ORIGINS=https://a.kr")
+        .withSystemProperties("CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET)
         .run(context ->
             assertThat(context)
                 .getFailure()
@@ -53,12 +57,31 @@ class RequiredPropertiesTest {
   @DisplayName("prod에서 CORS_ALLOWED_ORIGINS가 없으면 기동에 실패한다")
   void startup_missingCorsOrigins_fails() {
     contextRunner
-        .withSystemProperties("REDIS_HOST=redis")
+        .withSystemProperties("REDIS_HOST=redis", JWT_SECRET)
         .run(context ->
             assertThat(context).getFailure().rootCause().hasMessageContaining("allowedOrigins"));
   }
 
+  @Test
+  @DisplayName("prod에서 JWT_SECRET이 없으면 기동에 실패한다")
+  void startup_missingJwtSecret_fails() {
+    assertJwtSecretRejected("JWT_SECRET=");
+  }
+
+  @Test
+  @DisplayName("JWT_SECRET이 32자보다 짧으면 기동에 실패한다")
+  void startup_shortJwtSecret_fails() {
+    assertJwtSecretRejected("JWT_SECRET=" + "a".repeat(31));
+  }
+
+  private void assertJwtSecretRejected(String jwtSecret) {
+    contextRunner
+        .withSystemProperties("REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr", jwtSecret)
+        .run(
+            context -> assertThat(context).getFailure().rootCause().hasMessageContaining("secret"));
+  }
+
   @Configuration(proxyBeanMethods = false)
-  @EnableConfigurationProperties(CorsProperties.class)
+  @EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
   static class CorsPropertiesConfig {}
 }

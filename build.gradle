@@ -30,6 +30,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    // JWT 발급·검증과 Bearer 토큰 필터
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
     // === 데이터 ===

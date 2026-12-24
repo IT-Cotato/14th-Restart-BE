@@ -1,5 +1,6 @@
 # 모든 환경 공통 설정. 환경별 값은 application-{local,prod}.yaml 에 둔다.
 # 시크릿은 이 파일들에 평문으로 두지 않고 환경 변수로 주입한다.
+# 예외: application-local.yaml 에는 설정 없이 실행할 수 있도록 로컬에서만 쓰는 기본값을 둔다.
 spring:
   application:
     name: restart-api
@@ -35,3 +36,7 @@ app:
   cors:
     # 콜론을 지우면 값이 없어도 "${CORS_ALLOWED_ORIGINS}" 글자 그대로 기동된다
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  jwt:
+    # HS256 서명 키. 32자 이상이어야 하고, 비어 있으면 기동에 실패한다
+    secret: ${JWT_SECRET:}
+    access-token-expiration: 30m

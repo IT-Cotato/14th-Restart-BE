@@ -22,3 +22,6 @@ logging:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  jwt:
+    # 로컬 전용 기본값. 운영 키는 환경 변수로만 주입한다
+    secret: ${JWT_SECRET:local-only-jwt-secret-do-not-use-in-prod}

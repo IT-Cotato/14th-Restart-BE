@@ -8,5 +8,26 @@ Flyway 마이그레이션(`src/main/resources/db/migration`)이 바뀌는 PR에�
 
 ```mermaid
 erDiagram
-    %% 첫 마이그레이션이 추가되면 테이블을 그립니다.
+    user ||--o{ user_agreement : "동의"
+
+    user {
+        bigint id PK
+        varchar email UK
+        varchar password "NULL 허용 (카카오 회원), BCrypt 해시"
+        varchar name "NULL 허용"
+        date birth_date "NULL 허용"
+        varchar role "USER, ADMIN"
+        datetime created_at
+        datetime updated_at
+    }
+
+    user_agreement {
+        bigint id PK
+        bigint user_id FK "UK(user_id, type, version)"
+        varchar type "PRIVACY_POLICY"
+        varchar version "약관 버전"
+        datetime agreed_at "동의 시각"
+        datetime created_at
+        datetime updated_at
+    }
 ```

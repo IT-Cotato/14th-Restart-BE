@@ -1,5 +1,5 @@
 # 운영용. 모든 접속 정보와 시크릿은 배포 환경의 환경 변수로 주입한다.
-# DB 접속 정보, REDIS_HOST, CORS_ALLOWED_ORIGINS 가 빠지면 기동에 실패한다.
+# DB 접속 정보, REDIS_HOST, CORS_ALLOWED_ORIGINS, JWT_SECRET 이 빠지면 기동에 실패한다.
 spring:
   datasource:
     url: ${DB_URL}

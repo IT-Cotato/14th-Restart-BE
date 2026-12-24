@@ -21,6 +21,7 @@ import com.restart.api.domain.user.repository.UserAgreementRepository;
 import com.restart.api.domain.user.repository.UserRepository;
 import com.restart.api.global.config.ClockConfig;
 import com.restart.api.global.exception.BusinessException;
+import com.restart.api.global.exception.CommonErrorCode;
 import com.restart.api.global.exception.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
@@ -146,6 +147,28 @@ class AuthServiceTest {
     given(passwordEncoder.matches("dummy", DUMMY_HASH)).willReturn(true);
 
     assertLoginFailed("dummy");
+  }
+
+  @Test
+  @DisplayName("재발급하면 기존 토큰을 폐기하고 다시 조회한 회원으로 새 토큰을 발급한다")
+  void reissue_validToken_issuesNewTokens() {
+    User user = user("hash");
+    IssuedTokens tokens = new IssuedTokens("access", "new-refresh");
+    given(tokenService.consumeRefreshToken("refresh")).willReturn(1L);
+    given(userRepository.findById(1L)).willReturn(Optional.of(user));
+    given(tokenService.issue(user)).willReturn(tokens);
+
+    assertThat(authService.reissue("refresh")).isEqualTo(tokens);
+  }
+
+  @Test
+  @DisplayName("토큰의 주인이 없으면 재발급하지 않는다")
+  void reissue_userNotFound_throwsInvalidToken() {
+    given(tokenService.consumeRefreshToken("refresh")).willReturn(1L);
+    given(userRepository.findById(1L)).willReturn(Optional.empty());
+
+    assertErrorCode(() -> authService.reissue("refresh"), CommonErrorCode.AUTH_INVALID_TOKEN);
+    verify(tokenService, never()).issue(any());
   }
 
   private void assertLoginFailed(String password) {

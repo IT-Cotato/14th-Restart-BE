@@ -1,8 +1,8 @@
 # 0001. JWT 처리에 Spring Security Resource Server 사용
 
-- 상태: 제안
+- 상태: 채택
 - 날짜: 2026-12-24
-- 관련 이슈/PR: #3
+- 관련 이슈/PR: #3, #4
 
 ## 배경
 

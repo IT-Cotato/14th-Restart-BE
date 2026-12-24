@@ -40,3 +40,6 @@ app:
     # HS256 서명 키. 32자 이상이어야 하고, 비어 있으면 기동에 실패한다
     secret: ${JWT_SECRET:}
     access-token-expiration: 30m
+  refresh-token:
+    # Redis TTL과 쿠키 Max-Age에 함께 쓴다
+    expiration: 14d

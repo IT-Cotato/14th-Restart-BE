@@ -87,6 +87,8 @@ class AuthApiTest {
           숫자 없음 | a@example.com | password!! | 1980-01-01 | 1.0 | password
           한글 포함 | a@example.com | password1!가 | 1980-01-01 | 1.0 | password
           미래 생년월일 | a@example.com | password1! | 2999-01-01 | 1.0 | birthDate
+          1900년 이전 생년월일 | a@example.com | password1! | 1899-12-31 | 1.0 | birthDate
+          기원전 생년월일 | a@example.com | password1! | -0001-01-01 | 1.0 | birthDate
           지난 약관 버전 | a@example.com | password1! | 1980-01-01 | 0.9 | agreements
           """)
   @DisplayName("입력값이 규칙에 맞지 않으면 400과 필드 이름으로 응답한다")
@@ -116,6 +118,12 @@ class AuthApiTest {
     signup(EMAIL, PASSWORD, "1980-01-01", agreements)
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("COMMON_INVALID_INPUT"));
+  }
+
+  @Test
+  @DisplayName("생년월일은 1900년 1월 1일부터 허용한다")
+  void signup_birthDate19000101_returns201() throws Exception {
+    signup(EMAIL, PASSWORD, "1900-01-01", AGREEMENTS).andExpect(status().isCreated());
   }
 
   @Test

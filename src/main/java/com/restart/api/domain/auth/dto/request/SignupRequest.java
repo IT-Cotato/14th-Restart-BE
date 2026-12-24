@@ -28,6 +28,7 @@ public record SignupRequest(
     @Schema(example = "1980-01-01")
         @NotNull(message = "생년월일은 필수입니다.")
         @Past(message = "생년월일은 오늘 이전 날짜여야 합니다.")
+        @NotBefore1900(message = "생년월일은 1900년 이후 날짜여야 합니다.")
         LocalDate birthDate,
     @NotNull(message = "약관 동의는 필수입니다.") @RequiredAgreements
         List<@NotNull(message = "약관 동의 항목이 비어 있습니다.") @Valid AgreementRequest> agreements) {

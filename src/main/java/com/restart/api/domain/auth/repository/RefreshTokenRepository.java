@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
@@ -20,6 +21,16 @@ public class RefreshTokenRepository {
 
   public void save(String refreshToken, Long userId, Duration expiration) {
     redisTemplate.opsForValue().set(key(refreshToken), String.valueOf(userId), expiration);
+  }
+
+  /** 조회와 삭제를 한 번에 한다(GETDEL). 같은 토큰으로 동시에 재발급해도 하나만 성공한다. */
+  public Optional<Long> findUserIdAndDelete(String refreshToken) {
+    return Optional.ofNullable(redisTemplate.opsForValue().getAndDelete(key(refreshToken)))
+        .map(Long::valueOf);
+  }
+
+  public void delete(String refreshToken) {
+    redisTemplate.delete(key(refreshToken));
   }
 
   private static String key(String refreshToken) {

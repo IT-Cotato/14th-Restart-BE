@@ -10,14 +10,17 @@ import com.restart.api.domain.user.exception.UserErrorCode;
 import com.restart.api.domain.user.repository.UserAgreementRepository;
 import com.restart.api.domain.user.repository.UserRepository;
 import com.restart.api.global.exception.BusinessException;
+import com.restart.api.global.exception.CommonErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 public class AuthService {
@@ -76,6 +79,26 @@ public class AuthService {
       throw new BusinessException(AuthErrorCode.AUTH_LOGIN_FAILED);
     }
     return tokenService.issue(user.get());
+  }
+
+  /** 권한이 바뀌었을 수 있으므로 회원을 다시 조회해 토큰을 발급한다. */
+  public IssuedTokens reissue(@Nullable String refreshToken) {
+    if (!StringUtils.hasText(refreshToken)) {
+      throw new BusinessException(CommonErrorCode.AUTH_UNAUTHORIZED);
+    }
+    Long userId = tokenService.consumeRefreshToken(refreshToken);
+    User user =
+        userRepository
+            .findById(userId)
+            .orElseThrow(() -> new BusinessException(CommonErrorCode.AUTH_INVALID_TOKEN));
+    return tokenService.issue(user);
+  }
+
+  /** 이미 로그아웃한 상태여도 성공으로 처리한다. */
+  public void logout(@Nullable String refreshToken) {
+    if (StringUtils.hasText(refreshToken)) {
+      tokenService.revokeRefreshToken(refreshToken);
+    }
   }
 
   /** 중복 확인과 저장 사이에 같은 이메일이 먼저 가입하면 unique 제약에 걸린다. */

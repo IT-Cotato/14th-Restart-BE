@@ -1,6 +1,7 @@
 package com.restart.api.domain.auth.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
@@ -12,6 +13,7 @@ import com.restart.api.TestcontainersConfiguration;
 import com.restart.api.domain.user.entity.User;
 import com.restart.api.domain.user.repository.UserAgreementRepository;
 import com.restart.api.domain.user.repository.UserRepository;
+import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
@@ -191,6 +193,87 @@ class AuthApiTest {
     assertThat(failedLoginBody(EMAIL, "wrong-password")).isEqualTo(unknownEmail);
     // BCrypt 한도(72바이트)를 넘는 입력도 서버 오류가 아니라 로그인 실패여야 한다
     assertThat(failedLoginBody(EMAIL, "x".repeat(100))).isEqualTo(unknownEmail);
+  }
+
+  @Test
+  @DisplayName("재발급하면 새 토큰을 받고 기존 Refresh Token은 다시 쓸 수 없다")
+  void reissue_validToken_rotatesRefreshToken() throws Exception {
+    Cookie oldCookie = signupAndLogin();
+
+    MvcResult result =
+        mockMvc
+            // FE가 만료된 Access Token을 함께 보내도 재발급은 되어야 한다
+            .perform(
+                post("/api/v1/auth/reissue")
+                    .cookie(oldCookie)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer expired-or-broken"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
+            .andExpect(cookie().httpOnly("refreshToken", true))
+            .andExpect(cookie().maxAge("refreshToken", 1209600))
+            .andReturn();
+    Cookie newCookie = result.getResponse().getCookie("refreshToken");
+
+    assertThat(newCookie.getValue()).isNotEqualTo(oldCookie.getValue());
+    assertInvalidRefreshToken(oldCookie);
+    postWithCookie("/api/v1/auth/reissue", newCookie).andExpect(status().isOk());
+  }
+
+  @Test
+  @DisplayName("쿠키가 없으면 재발급은 AUTH_UNAUTHORIZED로 응답한다")
+  void reissue_withoutCookie_returnsUnauthorized() throws Exception {
+    mockMvc
+        .perform(post("/api/v1/auth/reissue"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("AUTH_UNAUTHORIZED"));
+  }
+
+  @Test
+  @DisplayName("발급한 적 없는 토큰으로는 재발급할 수 없다")
+  void reissue_unknownToken_returnsInvalidToken() throws Exception {
+    assertInvalidRefreshToken(new Cookie("refreshToken", "forged"));
+  }
+
+  @Test
+  @DisplayName("로그아웃하면 쿠키를 지우고 현재 기기의 토큰만 폐기한다")
+  void logout_loggedInOnTwoDevices_revokesCurrentOnly() throws Exception {
+    Cookie current = signupAndLogin();
+    Cookie otherDevice = login(EMAIL, PASSWORD).andReturn().getResponse().getCookie("refreshToken");
+
+    postWithCookie("/api/v1/auth/logout", current)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data").value(nullValue()))
+        .andExpect(cookie().value("refreshToken", ""))
+        .andExpect(cookie().maxAge("refreshToken", 0))
+        .andExpect(cookie().path("refreshToken", "/api/v1/auth"));
+
+    assertInvalidRefreshToken(current);
+    postWithCookie("/api/v1/auth/reissue", otherDevice).andExpect(status().isOk());
+  }
+
+  @Test
+  @DisplayName("쿠키가 없거나 이미 로그아웃했어도 로그아웃은 200으로 응답한다")
+  void logout_alreadyLoggedOut_returns200() throws Exception {
+    mockMvc.perform(post("/api/v1/auth/logout")).andExpect(status().isOk());
+
+    Cookie cookie = signupAndLogin();
+    postWithCookie("/api/v1/auth/logout", cookie).andExpect(status().isOk());
+    postWithCookie("/api/v1/auth/logout", cookie).andExpect(status().isOk());
+  }
+
+  private Cookie signupAndLogin() throws Exception {
+    signup(EMAIL, PASSWORD, "1980-01-01", AGREEMENTS);
+    return login(EMAIL, PASSWORD).andReturn().getResponse().getCookie("refreshToken");
+  }
+
+  private void assertInvalidRefreshToken(Cookie cookie) throws Exception {
+    postWithCookie("/api/v1/auth/reissue", cookie)
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("AUTH_INVALID_TOKEN"));
+  }
+
+  private ResultActions postWithCookie(String path, Cookie cookie) throws Exception {
+    return mockMvc.perform(post(path).cookie(cookie));
   }
 
   private String failedLoginBody(String email, String password) throws Exception {

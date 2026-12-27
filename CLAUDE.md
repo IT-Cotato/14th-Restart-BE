@@ -43,8 +43,9 @@ docker compose up -d            # 로컬 MySQL/Redis 실행 (.env.example 을 .e
 
 - **브랜치:** `develop`이 기본 브랜치. `<type>/#<이슈번호>-<설명>` (`feature`, `fix`, `refactor`, `chore`, `docs`는 `develop`에서, `hotfix`는 `main`에서). `main`/`develop` 직접 push 금지
 - **커밋:** `type: 제목 (#이슈번호)` (type 영문 소문자, 제목 한글 50자 이내, 마침표 없음). type은 `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `ci`, `perf`, `hotfix`
-- **PR:** 제목 `type: 제목`, 본문은 `.github/pull_request_template.md`, `Closes #이슈번호`. feature -> develop은 Squash merge, develop -> main은 Merge commit. 작성자가 병합
-- **공통 영역**(`global/`, Entity, Flyway, API Spec) 변경은 기능 PR과 섞지 않고 `shared-change` 라벨을 단 별도 PR로 올린다
+- **PR:** 제목 `type: 제목`, 본문은 `.github/pull_request_template.md`, `Closes #이슈번호`. feature -> develop은 Squash merge, develop -> main은 Merge commit. 작성자가 병합(develop -> main은 BE 파트장)
+- **리뷰:** 사람 승인은 필수가 아니다. CodeRabbit 코멘트를 모두 처리하고, 코드를 작성한 세션과 분리된 새 세션이나 서브 에이전트에서 `/review-be` 등으로 자체 리뷰한 뒤 병합한다. P1~P3를 모두 검토하고, 반영하지 않은 P1, P2의 이유는 PR 본문에 남긴다
+- **공통 영역**(`global/`, Entity, Flyway, API Spec) 변경은 PR에 `shared-change` 라벨을 붙인다. 영향이 큰 변경은 시작 전에 디스코드에 미리 알리고, 별도 PR은 권장이다 (기준은 `docs/convention.md`)
 - **포맷:** Google Java Style(Spotless). 컴파일 시 `core.hooksPath`가 `.githooks`로 설정되고, pre-commit 훅이 스테이징된 Java 파일만 포맷한다. 같은 파일에 스테이징 안 된 변경이 섞여 있으면 훅이 커밋을 멈춘다
 - **코드:** 도메인형 패키지(`domain/{도메인}/{controller,service,repository,entity,dto/request,dto/response,exception}`). 응답은 `ApiResponse<T>`, 예외는 도메인별 `ErrorCode` enum + `BusinessException`. DTO는 `record`, Entity는 `@Setter` 금지 + `BaseEntity` 상속
 - **API:** `/api/v1` + kebab-case 복수형, ID는 리소스 전체 이름 + Id(`supportProgramId`), 값이 없으면 `null`, 빈 목록은 `[]`

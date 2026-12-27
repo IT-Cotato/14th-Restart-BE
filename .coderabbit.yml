@@ -9,7 +9,7 @@ chat:
 
 reviews:
   profile: assertive
-  request_changes_workflow: false # AI는 보조 리뷰어로만 쓴다. 승인 여부는 팀원 리뷰로 정한다
+  request_changes_workflow: false # 지적을 반영할지는 PR 작성자가 판단하므로 CodeRabbit이 병합을 막지 않게 한다
   high_level_summary: true
   changed_files_summary: true
   sequence_diagrams: true
@@ -50,8 +50,8 @@ reviews:
         - TODO는 `// TODO(#이슈번호): 내용` 형식만 허용한다
 
         [공통 영역 변경]
-        - global/, Entity, Flyway 마이그레이션, API Spec 변경은 기능 PR과 섞지 않고 `shared-change` 라벨을 단 별도 PR이어야 한다
-        - 섞여 있으면 지적한다
+        - global/, Entity, Flyway 마이그레이션, API Spec 변경이 있는 PR에는 `shared-change` 라벨이 있어야 한다
+        - 기능 변경과 섞여 있어도 되지만, 다른 사람이 먼저 써야 하거나 기존 동작이 바뀌는 변경이면 분리를 권장한다
 
     - path: "src/main/java/**/controller/**/*.java"
       instructions: |

@@ -138,6 +138,6 @@ rm "$BODY_FILE"
 
 - base는 `develop`이다. `main`으로 보내는 건 `hotfix/*`와 BE 파트장의 `develop` -> `main` 배포 PR뿐이므로, 그 외에는 사용자에게 반드시 확인한다.
 - PR 생성 후 CodeRabbit 코멘트를 모두 처리(반영 또는 사유 답글)하고, 코드를 작성한 세션과 분리된 새 세션이나 서브 에이전트에서 `/review-be`로 자체 리뷰하도록 안내한다.
-- 병합 조건: CI(`spotlessCheck`, `build`) 통과, 모든 리뷰 대화 Resolve, CodeRabbit 리뷰와 자체 리뷰 완료. 사람 승인은 강제하지 않는다.
-- 긴급 `hotfix/*` -> `main` PR은 1명의 구두 확인으로 병합할 수 있고, 24시간 안에 사후 리뷰를 받는다. CI 통과와 리뷰 대화 Resolve는 그대로 필요하다.
-- 병합은 위 조건을 채운 뒤 **PR 작성자**가 한다. `develop` 대상 PR은 Squash merge, `develop` -> `main` 배포 PR은 Merge commit으로 한다.
+- 병합 조건: CI(`spotlessCheck`, `build`) 통과, 모든 리뷰 대화 Resolve, CodeRabbit 리뷰와 자체 리뷰 완료. `develop` -> `main` 배포 PR은 `develop`에서 이미 리뷰했으므로 자체 리뷰를 생략한다. 사람 승인은 강제하지 않는다.
+- 긴급 `hotfix/*` -> `main` PR도 병합 조건은 같다. 병합 전에 디스코드에 장애 내용과 수정 내용을 알리고, 확인을 기다리지 않고 병합할 수 있다.
+- 병합은 위 조건을 채운 뒤 **PR 작성자**가 한다(`develop` -> `main` 배포 PR은 BE 파트장). `develop` 대상 PR은 Squash merge, `develop` -> `main` 배포 PR은 Merge commit으로 한다.

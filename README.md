@@ -99,7 +99,7 @@ docs
 | 브랜치 | `develop`(기본) / `main`(운영). 작업 브랜치는 `<type>/#<이슈번호>-<설명>` |
 | 커밋 | `type: 제목 (#이슈번호)` (Conventional Commits, 제목 한글) |
 | PR | `type: 제목`, `Closes #이슈번호`, feature -> develop은 Squash merge, develop -> main은 Merge commit. 사람 승인은 필수가 아님 |
-| 코드 리뷰 | CodeRabbit 코멘트 처리 + 작성 세션과 분리한 자체 리뷰(`/review-be` 등) 후 작성자가 병합, Pn 룰(P1 꼭 반영 / P2 적극 고려 / P3 제안) |
+| 코드 리뷰 | CodeRabbit 코멘트 처리 + 작성 세션과 분리한 자체 리뷰(`/review-be` 등) 후 작성자가 병합(develop -> main은 BE 파트장), Pn 룰(P1 꼭 반영 / P2 적극 고려 / P3 제안) |
 | 코드 스타일 | Google Java Style (Spotless), pre-commit 훅 + CI `spotlessCheck` |
 
 이슈와 PR은 저장소의 템플릿(`.github/`)을 씁니다. 전체 규칙은 [docs/convention.md](docs/convention.md)에 있습니다.

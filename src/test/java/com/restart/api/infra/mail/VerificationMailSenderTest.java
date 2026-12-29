@@ -62,20 +62,21 @@ class VerificationMailSenderTest {
         sendWithFailure(new MailSendException("연결 실패", new SocketTimeoutException()));
 
     assertThat(thrown.getErrorCode()).isEqualTo(MailErrorCode.MAIL_SEND_FAILED);
-    assertThat(thrown).hasMessageContaining("SocketTimeoutException");
+    assertThat(thrown).hasMessageContaining("SocketTimeoutException, 응답 코드: 없음");
   }
 
   @Test
-  @DisplayName("수신자가 거부되면 MAIL_SEND_FAILED로 알리고 로그용 메시지에 이메일과 인증번호를 남기지 않는다")
+  @DisplayName("수신자가 거부되면 MAIL_SEND_FAILED로 알리고 로그용 메시지에 이메일과 인증번호 없이 응답 코드만 남긴다")
   void send_rejectedRecipient_hidesPersonalData() {
     BusinessException thrown =
         sendWithFailure(
             new MailSendException(
-                Map.of("message", new SendFailedException("Invalid Addresses: " + TO))));
+                Map.of(
+                    "message", new SendFailedException("550-5.1.1 <" + TO + "> does not exist"))));
 
     assertThat(thrown.getErrorCode()).isEqualTo(MailErrorCode.MAIL_SEND_FAILED);
     assertThat(thrown)
-        .hasMessageContaining("SendFailedException")
+        .hasMessageContaining("SendFailedException, 응답 코드: 550-5.1.1")
         .hasMessageNotContainingAny(TO, CODE);
   }
 

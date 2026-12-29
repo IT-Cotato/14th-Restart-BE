@@ -43,6 +43,8 @@ spring:
           connectiontimeout: 5000
           timeout: 5000
           writetimeout: 5000
+          # 메일이 접수된 뒤 연결을 끊다가 실패해도 발송 실패로 처리되지 않게 한다
+          quitwait: false
 
 management:
   health:

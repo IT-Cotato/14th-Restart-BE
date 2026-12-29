@@ -67,3 +67,9 @@ app:
   refresh-token:
     # Redis TTL과 쿠키 Max-Age에 함께 쓴다
     expiration: 14d
+  email-verification:
+    code-expiration: 10m
+    resend-interval: 1m
+    max-attempts: 5
+    # 인증을 마친 뒤 가입까지 허용하는 시간
+    verified-expiration: 30m

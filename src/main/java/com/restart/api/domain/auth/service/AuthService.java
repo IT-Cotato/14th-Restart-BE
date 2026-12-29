@@ -13,7 +13,6 @@ import com.restart.api.global.exception.BusinessException;
 import com.restart.api.global.exception.CommonErrorCode;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -48,7 +47,7 @@ public class AuthService {
 
   @Transactional
   public SignupResponse signup(SignupRequest request) {
-    String email = normalizeEmail(request.email());
+    String email = EmailNormalizer.normalize(request.email());
     if (userRepository.existsByEmail(email)) {
       throw new BusinessException(UserErrorCode.USER_EMAIL_DUPLICATED);
     }
@@ -71,7 +70,7 @@ public class AuthService {
 
   /** BCrypt 비교가 오래 걸리므로 그동안 DB 커넥션을 잡지 않도록 트랜잭션을 걸지 않는다. */
   public IssuedTokens login(LoginRequest request) {
-    Optional<User> user = userRepository.findByEmail(normalizeEmail(request.email()));
+    Optional<User> user = userRepository.findByEmail(EmailNormalizer.normalize(request.email()));
     // 회원이 없어도 비교를 해서 응답 시간으로 가입 여부를 알 수 없게 한다
     String passwordHash = user.map(User::getPassword).orElse(dummyPasswordHash);
     boolean matched = passwordEncoder.matches(request.password(), passwordHash);
@@ -108,9 +107,5 @@ public class AuthService {
     } catch (DataIntegrityViolationException e) {
       throw new BusinessException(UserErrorCode.USER_EMAIL_DUPLICATED);
     }
-  }
-
-  private static String normalizeEmail(String email) {
-    return email.toLowerCase(Locale.ROOT);
   }
 }

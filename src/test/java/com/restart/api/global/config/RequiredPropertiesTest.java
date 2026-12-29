@@ -85,14 +85,15 @@ class RequiredPropertiesTest {
   @Test
   @DisplayName("prod에서 메일 계정이나 비밀번호가 없으면 기동에 실패한다")
   void startup_missingMailAccount_fails() {
-    assertMailAccountRejected(MAIL_PASSWORD, "username");
-    assertMailAccountRejected(MAIL_USERNAME, "password");
+    assertMailAccountRejected("MAIL_USERNAME=", MAIL_PASSWORD, "username");
+    assertMailAccountRejected(MAIL_USERNAME, "MAIL_PASSWORD=", "password");
   }
 
-  private void assertMailAccountRejected(String onlyValue, String missingField) {
+  private void assertMailAccountRejected(String username, String password, String missingField) {
     contextRunner
-        .withSystemProperties(
-            "REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET, onlyValue)
+        .withSystemProperties("REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET)
+        // 시스템 속성은 빈 값을 넣으면 지워져서, 실행 환경에 같은 이름의 환경 변수가 있으면 그 값을 읽는다
+        .withPropertyValues(username, password)
         .run(context ->
             assertThat(context)
                 .getFailure()

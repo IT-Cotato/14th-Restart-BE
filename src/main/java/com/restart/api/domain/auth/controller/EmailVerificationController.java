@@ -8,9 +8,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "auth")
@@ -30,6 +32,7 @@ public class EmailVerificationController {
               + "AUTH_VERIFICATION_DAILY_LIMIT_EXCEEDED, 메일을 보내지 못하면 503 MAIL_SEND_FAILED로 응답한다. "
               + "503이면 바로 다시 요청할 수 있고, 이전에 받은 번호도 그대로 쓸 수 있다.")
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
   public ApiResponse<Void> send(@Valid @RequestBody SendEmailVerificationRequest request) {
     emailVerificationService.send(request);
     return ApiResponse.emptySuccess();

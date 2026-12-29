@@ -10,6 +10,7 @@ import com.restart.api.domain.user.repository.UserRepository;
 import com.restart.api.global.exception.BusinessException;
 import com.restart.api.infra.mail.VerificationMailSender;
 import java.security.SecureRandom;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
@@ -40,16 +41,16 @@ public class EmailVerificationService {
       throw new BusinessException(AuthErrorCode.AUTH_VERIFICATION_RESEND_LIMITED);
     }
 
+    String code = generateCode();
     try {
-      String code = generateCode();
-      // 저장하면 틀린 횟수가 초기화된다. 발송에 실패할 때마다 번호를 다시 추측할 수 없도록 보낸 뒤에 저장한다
       verificationMailSender.send(email, code, properties.codeExpiration());
-      emailVerificationRepository.saveCode(email, code, properties.codeExpiration());
     } catch (RuntimeException e) {
       // 바로 다시 요청할 수 있게 한다
       emailVerificationRepository.unlockResend(email);
       throw e;
     }
+    // 저장하면 틀린 횟수가 초기화된다. 발송에 실패할 때마다 번호를 다시 추측할 수 없도록 보낸 뒤에 저장한다
+    emailVerificationRepository.saveCode(email, code, properties.codeExpiration());
   }
 
   public void confirm(ConfirmEmailVerificationRequest request) {
@@ -66,7 +67,8 @@ public class EmailVerificationService {
     }
   }
 
+  /** 서버의 기본 Locale에 따라 아라비아 숫자가 아닌 글자로 바뀌지 않게 한다. */
   private String generateCode() {
-    return "%05d".formatted(secureRandom.nextInt(CODE_BOUND));
+    return String.format(Locale.ROOT, "%05d", secureRandom.nextInt(CODE_BOUND));
   }
 }

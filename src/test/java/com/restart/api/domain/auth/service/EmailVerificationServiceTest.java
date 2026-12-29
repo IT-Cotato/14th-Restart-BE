@@ -23,6 +23,7 @@ import com.restart.api.global.exception.ErrorCode;
 import com.restart.api.infra.mail.MailErrorCode;
 import com.restart.api.infra.mail.VerificationMailSender;
 import java.time.Duration;
+import java.util.Locale;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -120,6 +121,35 @@ class EmailVerificationServiceTest {
         MailErrorCode.MAIL_SEND_FAILED);
     then(emailVerificationRepository).should().unlockResend(EMAIL);
     then(emailVerificationRepository).should(never()).saveCode(any(), any(), any());
+  }
+
+  @Test
+  @DisplayName("보낸 뒤 저장에 실패하면 재발송 제한을 유지한다")
+  void send_saveFailure_keepsResendLock() {
+    given(emailVerificationRepository.lockResend(EMAIL, RESEND_INTERVAL)).willReturn(true);
+    willThrow(new IllegalStateException("redis"))
+        .given(emailVerificationRepository)
+        .saveCode(anyString(), anyString(), any());
+
+    assertThatThrownBy(() -> emailVerificationService.send(new SendEmailVerificationRequest(EMAIL)))
+        .isInstanceOf(IllegalStateException.class);
+    then(emailVerificationRepository).should(never()).unlockResend(any());
+  }
+
+  @Test
+  @DisplayName("서버의 기본 Locale이 아랍어여도 0~9로 된 번호를 만든다")
+  void send_arabicDefaultLocale_generatesAsciiDigits() {
+    given(emailVerificationRepository.lockResend(EMAIL, RESEND_INTERVAL)).willReturn(true);
+    Locale original = Locale.getDefault();
+    Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+    try {
+      emailVerificationService.send(new SendEmailVerificationRequest(EMAIL));
+    } finally {
+      Locale.setDefault(original);
+    }
+
+    then(verificationMailSender).should().send(eq(EMAIL), codeCaptor.capture(), any());
+    assertThat(codeCaptor.getValue()).matches("[0-9]{5}");
   }
 
   @Test

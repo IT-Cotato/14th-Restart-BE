@@ -62,7 +62,7 @@ class EmailVerificationApiTest {
   @DisplayName("메일로 받은 번호를 입력하면 대소문자가 다른 이메일이어도 인증된다")
   void confirm_receivedCode_returns200() throws Exception {
     send("User@Example.com")
-        .andExpect(status().isOk())
+        .andExpect(status().isCreated())
         .andExpect(jsonPath("$.success").value(true))
         .andExpect(jsonPath("$.data").value(nullValue()));
 
@@ -74,7 +74,7 @@ class EmailVerificationApiTest {
   @Test
   @DisplayName("번호가 틀리면 400 MISMATCH, 받은 번호가 없으면 400 EXPIRED로 응답한다")
   void confirm_wrongOrMissingCode_returns400() throws Exception {
-    send(EMAIL).andExpect(status().isOk());
+    send(EMAIL).andExpect(status().isCreated());
     String wrongCode = sentCode().equals("00000") ? "11111" : "00000";
 
     confirm(EMAIL, wrongCode)
@@ -88,7 +88,7 @@ class EmailVerificationApiTest {
   @Test
   @DisplayName("1분 안에 다시 요청하면 429로 응답하고 받은 번호는 그대로 쓸 수 있다")
   void send_withinResendInterval_returns429() throws Exception {
-    send(EMAIL).andExpect(status().isOk());
+    send(EMAIL).andExpect(status().isCreated());
 
     send(EMAIL)
         .andExpect(status().isTooManyRequests())
@@ -118,13 +118,13 @@ class EmailVerificationApiTest {
     send(EMAIL)
         .andExpect(status().isServiceUnavailable())
         .andExpect(jsonPath("$.code").value("MAIL_SEND_FAILED"));
-    send(EMAIL).andExpect(status().isOk());
+    send(EMAIL).andExpect(status().isCreated());
   }
 
   @Test
   @DisplayName("발송에 계속 실패해도 틀린 횟수가 초기화되지 않는다")
   void send_repeatedMailFailure_keepsAttempts() throws Exception {
-    send(EMAIL).andExpect(status().isOk());
+    send(EMAIL).andExpect(status().isCreated());
     String wrongCode = sentCode().equals("00000") ? "11111" : "00000";
     unlockResend();
     willThrow(new BusinessException(MailErrorCode.MAIL_SEND_FAILED))
@@ -143,7 +143,7 @@ class EmailVerificationApiTest {
   @DisplayName("하루 10번을 넘으면 429로 응답한다")
   void send_overDailyLimit_returns429() throws Exception {
     for (int i = 0; i < 10; i++) {
-      send(EMAIL).andExpect(status().isOk());
+      send(EMAIL).andExpect(status().isCreated());
       unlockResend();
     }
 

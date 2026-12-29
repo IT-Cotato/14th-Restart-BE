@@ -55,7 +55,7 @@ class EmailVerificationServiceTest {
             emailVerificationRepository,
             verificationMailSender,
             new EmailVerificationProperties(
-                CODE_EXPIRATION, RESEND_INTERVAL, 5, Duration.ofMinutes(30)));
+                CODE_EXPIRATION, RESEND_INTERVAL, 10, 5, Duration.ofMinutes(30)));
   }
 
   @Test
@@ -97,8 +97,19 @@ class EmailVerificationServiceTest {
   }
 
   @Test
-  @DisplayName("메일 발송에 실패하면 바로 다시 요청할 수 있게 재발송 제한을 푼다")
-  void send_mailFailure_unlocksResend() {
+  @DisplayName("하루 발송 횟수를 다 쓰면 메일을 보내지 않는다")
+  void send_dailyLimitReached_throwsDailyLimitExceeded() {
+    given(emailVerificationRepository.countDailySends(EMAIL)).willReturn(10);
+
+    assertError(
+        () -> emailVerificationService.send(new SendEmailVerificationRequest(EMAIL)),
+        AuthErrorCode.AUTH_VERIFICATION_DAILY_LIMIT_EXCEEDED);
+    then(verificationMailSender).shouldHaveNoInteractions();
+  }
+
+  @Test
+  @DisplayName("메일 발송에 실패하면 번호를 저장하지 않고 재발송 제한을 푼다")
+  void send_mailFailure_unlocksResendWithoutSaving() {
     given(emailVerificationRepository.lockResend(EMAIL, RESEND_INTERVAL)).willReturn(true);
     willThrow(new BusinessException(MailErrorCode.MAIL_SEND_FAILED))
         .given(verificationMailSender)
@@ -108,6 +119,7 @@ class EmailVerificationServiceTest {
         () -> emailVerificationService.send(new SendEmailVerificationRequest(EMAIL)),
         MailErrorCode.MAIL_SEND_FAILED);
     then(emailVerificationRepository).should().unlockResend(EMAIL);
+    then(emailVerificationRepository).should(never()).saveCode(any(), any(), any());
   }
 
   @Test

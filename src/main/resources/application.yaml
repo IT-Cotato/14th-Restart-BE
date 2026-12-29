@@ -70,6 +70,8 @@ app:
   email-verification:
     code-expiration: 10m
     resend-interval: 1m
+    # 이메일 하나로 메일 계정의 하루 발송 한도를 다 쓰거나 번호를 계속 추측하지 못하게 한다
+    max-daily-sends: 10
     max-attempts: 5
     # 인증을 마친 뒤 가입까지 허용하는 시간
     verified-expiration: 30m

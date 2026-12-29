@@ -16,4 +16,11 @@ public record ConfirmEmailVerificationRequest(
     @Schema(description = "메일로 받은 숫자 5자리. 0으로 시작할 수 있어 문자열로 보낸다.", example = "01234")
         @NotNull(message = "인증번호는 필수입니다.")
         @Pattern(regexp = "[0-9]{5}", message = "인증번호는 숫자 5자리여야 합니다.")
-        String code) {}
+        String code) {
+
+  /** 요청이 로그에 찍혀도 인증번호가 남지 않게 한다. */
+  @Override
+  public String toString() {
+    return "ConfirmEmailVerificationRequest[code=****]";
+  }
+}

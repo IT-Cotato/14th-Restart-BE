@@ -11,5 +11,6 @@ import org.springframework.validation.annotation.Validated;
 public record EmailVerificationProperties(
     @NotNull Duration codeExpiration,
     @NotNull Duration resendInterval,
+    @Positive int maxDailySends,
     @Positive int maxAttempts,
     @NotNull Duration verifiedExpiration) {}

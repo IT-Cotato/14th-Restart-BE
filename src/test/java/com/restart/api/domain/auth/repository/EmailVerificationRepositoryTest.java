@@ -73,6 +73,20 @@ class EmailVerificationRepositoryTest {
   }
 
   @Test
+  @DisplayName("번호를 저장할 때마다 발송 횟수를 세고, 만료 시간은 첫 발송 때만 정한다")
+  void countDailySends_afterSaves_returnsCountWithExpiration() {
+    String countKey = "email-verification:send-count:" + EMAIL;
+    assertThat(emailVerificationRepository.countDailySends(EMAIL)).isZero();
+    save(CODE);
+    assertThat(redisTemplate.getExpire(countKey)).isBetween(86_000L, 86_400L);
+    redisTemplate.expire(countKey, Duration.ofHours(1));
+    save(CODE);
+
+    assertThat(emailVerificationRepository.countDailySends(EMAIL)).isEqualTo(2);
+    assertThat(redisTemplate.getExpire(countKey)).isBetween(1L, 3600L);
+  }
+
+  @Test
   @DisplayName("유효 시간이 지나면 맞는 번호도 쓸 수 없다")
   void verify_afterExpiration_returnsExpired() throws Exception {
     emailVerificationRepository.saveCode(EMAIL, CODE, Duration.ofMillis(100));

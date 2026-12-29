@@ -33,16 +33,20 @@ public class EmailVerificationService {
     if (userRepository.existsByEmail(email)) {
       throw new BusinessException(UserErrorCode.USER_EMAIL_DUPLICATED);
     }
+    if (emailVerificationRepository.countDailySends(email) >= properties.maxDailySends()) {
+      throw new BusinessException(AuthErrorCode.AUTH_VERIFICATION_DAILY_LIMIT_EXCEEDED);
+    }
     if (!emailVerificationRepository.lockResend(email, properties.resendInterval())) {
       throw new BusinessException(AuthErrorCode.AUTH_VERIFICATION_RESEND_LIMITED);
     }
 
     try {
       String code = generateCode();
-      emailVerificationRepository.saveCode(email, code, properties.codeExpiration());
+      // 저장하면 틀린 횟수가 초기화된다. 발송에 실패할 때마다 번호를 다시 추측할 수 없도록 보낸 뒤에 저장한다
       verificationMailSender.send(email, code, properties.codeExpiration());
+      emailVerificationRepository.saveCode(email, code, properties.codeExpiration());
     } catch (RuntimeException e) {
-      // 바로 다시 요청할 수 있게 한다. 실패로 끝나도 메일은 도착했을 수 있으므로 번호는 지우지 않는다
+      // 바로 다시 요청할 수 있게 한다
       emailVerificationRepository.unlockResend(email);
       throw e;
     }

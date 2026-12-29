@@ -121,6 +121,37 @@ class EmailVerificationApiTest {
     send(EMAIL).andExpect(status().isOk());
   }
 
+  @Test
+  @DisplayName("발송에 계속 실패해도 틀린 횟수가 초기화되지 않는다")
+  void send_repeatedMailFailure_keepsAttempts() throws Exception {
+    send(EMAIL).andExpect(status().isOk());
+    String wrongCode = sentCode().equals("00000") ? "11111" : "00000";
+    unlockResend();
+    willThrow(new BusinessException(MailErrorCode.MAIL_SEND_FAILED))
+        .given(verificationMailSender)
+        .send(anyString(), anyString(), any());
+
+    for (int i = 0; i < 4; i++) {
+      send(EMAIL).andExpect(status().isServiceUnavailable());
+      confirm(EMAIL, wrongCode)
+          .andExpect(jsonPath("$.code").value("AUTH_VERIFICATION_CODE_MISMATCH"));
+    }
+    confirm(EMAIL, wrongCode).andExpect(jsonPath("$.code").value("AUTH_VERIFICATION_CODE_EXPIRED"));
+  }
+
+  @Test
+  @DisplayName("하루 10번을 넘으면 429로 응답한다")
+  void send_overDailyLimit_returns429() throws Exception {
+    for (int i = 0; i < 10; i++) {
+      send(EMAIL).andExpect(status().isOk());
+      unlockResend();
+    }
+
+    send(EMAIL)
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.code").value("AUTH_VERIFICATION_DAILY_LIMIT_EXCEEDED"));
+  }
+
   @ParameterizedTest
   @CsvSource({
     "not-email, 01234, email",
@@ -134,6 +165,11 @@ class EmailVerificationApiTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("COMMON_INVALID_INPUT"))
         .andExpect(jsonPath("$.data[0].field").value(field));
+  }
+
+  /** 1분을 기다리지 않고 다시 보낼 수 있게 한다. */
+  private void unlockResend() {
+    redisTemplate.delete("email-verification:resend-lock:" + EMAIL);
   }
 
   private String sentCode() {

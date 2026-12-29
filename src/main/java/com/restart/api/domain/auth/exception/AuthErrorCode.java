@@ -13,7 +13,9 @@ public enum AuthErrorCode implements ErrorCode {
   /** 만료, 재발송, 입력 횟수 초과를 구분하지 않는다. 사용자가 할 일이 재발송으로 같다. */
   AUTH_VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "인증번호를 더 이상 사용할 수 없습니다. 인증번호를 다시 받아 주세요."),
   AUTH_VERIFICATION_RESEND_LIMITED(
-      HttpStatus.TOO_MANY_REQUESTS, "인증번호는 1분에 한 번만 받을 수 있습니다. 잠시 후 다시 시도해 주세요.");
+      HttpStatus.TOO_MANY_REQUESTS, "인증번호는 1분에 한 번만 받을 수 있습니다. 잠시 후 다시 시도해 주세요."),
+  AUTH_VERIFICATION_DAILY_LIMIT_EXCEEDED(
+      HttpStatus.TOO_MANY_REQUESTS, "하루에 받을 수 있는 인증번호 횟수를 넘었습니다. 내일 다시 시도해 주세요.");
 
   private final HttpStatus status;
   private final String message;

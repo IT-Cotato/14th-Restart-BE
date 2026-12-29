@@ -66,7 +66,7 @@ IDE에서는 `src/test/java/com/restart/api/TestRestartApiApplication`을 실행
 | `local` | 로컬 개발 (`bootRun` 기본값, `bootTestRun`) | `bootRun`은 프로젝트 루트의 `.env`, `bootTestRun`은 Testcontainers가 주입 |
 | `prod` | 운영 | 배포 환경의 환경 변수 |
 
-`prod`에 필요한 환경 변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `CORS_ALLOWED_ORIGINS`, `JWT_SECRET`(32자 이상), `SWAGGER_ENABLED`(선택)
+`prod`에 필요한 환경 변수: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `CORS_ALLOWED_ORIGINS`, `JWT_SECRET`(32자 이상), `MAIL_USERNAME`, `MAIL_PASSWORD`(Gmail 앱 비밀번호), `SWAGGER_ENABLED`(선택)
 
 ## 프로젝트 구조
 
@@ -78,7 +78,7 @@ src/main/java/com/restart/api
 |   |-- config        # Security, Swagger, JPA/QueryDSL, Clock, CORS
 |   |-- exception     # ErrorCode, BusinessException, GlobalExceptionHandler
 |   `-- security      # JWT 발급·검증, 인증/인가 실패 응답
-`-- infra             # (예정) 외부 API 연동, 메일
+`-- infra             # 메일 발송, (예정) 외부 API 연동
 
 src/main/resources
 |-- application.yaml          # 공통

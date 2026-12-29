@@ -26,7 +26,29 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    # 계정과 앱 비밀번호가 비어 있으면 기동에 실패한다
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          # 기본값은 무제한이라 메일 서버가 응답하지 않으면 요청 스레드가 계속 묶인다
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 management:
+  health:
+    # 메일 서버 장애로 앱 전체가 비정상(DOWN)으로 판정되지 않게 한다
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:

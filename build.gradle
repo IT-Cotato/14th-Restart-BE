@@ -41,6 +41,9 @@ dependencies {
     implementation 'org.flywaydb:flyway-mysql'
     runtimeOnly 'com.mysql:mysql-connector-j'
 
+    // === 메일 ===
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
     // === QueryDSL ===
     // 원본(com.querydsl)은 2024년 5.1.0 이후 릴리스가 없어 Hibernate 7(Boot 4)을 지원하는 OpenFeign 포크를 쓴다.
     // Java 패키지명(com.querydsl.*)은 원본과 같다. 모듈마다 패치 버전이 달라 포크의 BOM으로 맞춘다.

@@ -3,6 +3,7 @@ package com.restart.api.global.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.restart.api.global.security.JwtProperties;
+import com.restart.api.infra.mail.MailAccountProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -16,6 +17,8 @@ import org.springframework.context.annotation.Configuration;
 class RequiredPropertiesTest {
 
   private static final String JWT_SECRET = "JWT_SECRET=" + "a".repeat(32);
+  private static final String MAIL_USERNAME = "MAIL_USERNAME=restart@example.com";
+  private static final String MAIL_PASSWORD = "MAIL_PASSWORD=password";
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
@@ -33,7 +36,11 @@ class RequiredPropertiesTest {
   void startup_allRequiredValues_succeeds() {
     contextRunner
         .withSystemProperties(
-            "REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr,https://b.kr", JWT_SECRET)
+            "REDIS_HOST=redis",
+            "CORS_ALLOWED_ORIGINS=https://a.kr,https://b.kr",
+            JWT_SECRET,
+            MAIL_USERNAME,
+            MAIL_PASSWORD)
         .run(context -> {
           assertThat(context).hasNotFailed();
           assertThat(context.getBean(CorsProperties.class).allowedOrigins())
@@ -45,7 +52,8 @@ class RequiredPropertiesTest {
   @DisplayName("prod에서 REDIS_HOST가 없으면 기동에 실패한다")
   void startup_missingRedisHost_fails() {
     contextRunner
-        .withSystemProperties("CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET)
+        .withSystemProperties(
+            "CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET, MAIL_USERNAME, MAIL_PASSWORD)
         .run(context ->
             assertThat(context)
                 .getFailure()
@@ -57,7 +65,7 @@ class RequiredPropertiesTest {
   @DisplayName("prod에서 CORS_ALLOWED_ORIGINS가 없으면 기동에 실패한다")
   void startup_missingCorsOrigins_fails() {
     contextRunner
-        .withSystemProperties("REDIS_HOST=redis", JWT_SECRET)
+        .withSystemProperties("REDIS_HOST=redis", JWT_SECRET, MAIL_USERNAME, MAIL_PASSWORD)
         .run(context ->
             assertThat(context).getFailure().rootCause().hasMessageContaining("allowedOrigins"));
   }
@@ -74,14 +82,41 @@ class RequiredPropertiesTest {
     assertJwtSecretRejected("JWT_SECRET=" + "a".repeat(31));
   }
 
+  @Test
+  @DisplayName("prod에서 메일 계정이나 비밀번호가 없으면 기동에 실패한다")
+  void startup_missingMailAccount_fails() {
+    assertMailAccountRejected(MAIL_PASSWORD, "username");
+    assertMailAccountRejected(MAIL_USERNAME, "password");
+  }
+
+  private void assertMailAccountRejected(String onlyValue, String missingField) {
+    contextRunner
+        .withSystemProperties(
+            "REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr", JWT_SECRET, onlyValue)
+        .run(context ->
+            assertThat(context)
+                .getFailure()
+                .rootCause()
+                .hasMessageContaining("'" + missingField + "'"));
+  }
+
   private void assertJwtSecretRejected(String jwtSecret) {
     contextRunner
-        .withSystemProperties("REDIS_HOST=redis", "CORS_ALLOWED_ORIGINS=https://a.kr", jwtSecret)
+        .withSystemProperties(
+            "REDIS_HOST=redis",
+            "CORS_ALLOWED_ORIGINS=https://a.kr",
+            jwtSecret,
+            MAIL_USERNAME,
+            MAIL_PASSWORD)
         .run(
             context -> assertThat(context).getFailure().rootCause().hasMessageContaining("secret"));
   }
 
   @Configuration(proxyBeanMethods = false)
-  @EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+  @EnableConfigurationProperties({
+    CorsProperties.class,
+    JwtProperties.class,
+    MailAccountProperties.class
+  })
   static class CorsPropertiesConfig {}
 }
